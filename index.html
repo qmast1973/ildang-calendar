@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="app-version" content="2026.10.27-ae">
+  <meta name="app-version" content="2026.11.27-af">
   <meta name="theme-color" content="#16764f">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,7 +12,27 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <script>
+  <!-- 연간 업체별 통계 -->
+<div class="sheet" id="yearStatsSheet" style="z-index:1250;">
+  <div class="sheet-box" style="position:relative;">
+    <div class="sheet-head-row"><h1 class="sheet-title" style="margin:0;">📊 연간 업체별 통계</h1></div>
+    <button type="button" class="btn" id="yearStatsClose" aria-label="닫기">×</button>
+    <div class="ys-controls">
+      <div class="ys-year">
+        <button type="button" class="btn" id="ysPrev" aria-label="이전 해">‹</button>
+        <select id="ysYear"></select>
+        <button type="button" class="btn" id="ysNext" aria-label="다음 해">›</button>
+      </div>
+      <select id="ysTax">
+        <option value="3.3">사업소득세 3.3% 공제</option>
+        <option value="0">공제 없음 (세전)</option>
+      </select>
+    </div>
+    <div id="ysBody"></div>
+  </div>
+</div>
+
+<script>
 // 화면 모드를 먼저 적용해 깜빡임 방지
 try{var _t=(JSON.parse(localStorage.getItem("ildang_settings_v4")||"{}").theme)||"auto";
 if(_t==="dark"||(_t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark");}catch(e){}
@@ -360,6 +380,38 @@ html.kb-open .sheet-box,html.kb-open .date-action-sheet{max-height:calc(var(--vv
 .export-opts input{width:calc(18px * var(--fs,1));height:calc(18px * var(--fs,1));margin:2px 0 0;flex:none}
 .export-check.off{opacity:.45}
 html.dark .export-opts{border-color:#33433b}
+#yearStatsClose{position:absolute;top:12px;right:12px;width:calc(44px * var(--fs,1));height:calc(44px * var(--fs,1));padding:0;font-size:calc(24px * var(--fs,1));background:#f1f3f2;border:1.5px solid #c5ccc8;box-shadow:none}
+.ys-controls{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}
+.ys-year{display:flex;gap:6px;align-items:center}
+.ys-year select{flex:1;min-width:0}
+#yearStatsSheet select{height:calc(42px * var(--fs,1));border:1.5px solid #c9d8cf;border-radius:10px;padding:0 10px;font:inherit;font-weight:800;font-size:calc(14px * var(--fs,1));background:#fff;color:var(--ink)}
+.ys-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.ys-card{background:#f5faf7;border:1px solid #dce8e1;border-radius:12px;padding:10px 12px}
+.ys-card small{display:block;color:var(--muted);font-weight:700;font-size:calc(11px * var(--fs,1))}
+.ys-card b{display:block;margin-top:2px;font-size:calc(16px * var(--fs,1));font-weight:900}
+.ys-card.red b{color:var(--red)}.ys-card.green b{color:var(--green)}
+.ys-card.wide{grid-column:1/-1}
+.ys-h{margin:14px 0 6px;font-weight:900;font-size:calc(14px * var(--fs,1))}
+.ys-table-wrap{overflow-x:auto;border:1px solid #dce8e1;border-radius:12px}
+.ys-table{width:100%;border-collapse:collapse;font-size:calc(12px * var(--fs,1));white-space:nowrap}
+.ys-table th,.ys-table td{padding:8px 7px;text-align:right;border-bottom:1px solid #e5eee8}
+.ys-table th:first-child,.ys-table td:first-child{text-align:left;position:sticky;left:0;background:#fff;font-weight:800}
+.ys-table thead th{background:#f1f7f3;font-weight:800;color:var(--muted)}
+.ys-table tfoot td{font-weight:900;background:#f1f7f3;border-bottom:0}
+.ys-table tfoot td:first-child{background:#f1f7f3}
+.ys-table td.red{color:var(--red);font-weight:800}
+.ys-bar{height:6px;border-radius:3px;background:#dcecdf;margin-top:3px;overflow:hidden}
+.ys-bar i{display:block;height:100%;background:var(--green)}
+.ys-empty{text-align:center;color:var(--muted);padding:24px 0;font-weight:700}
+html.dark #yearStatsClose{background:#2a3430;color:var(--ink);border-color:#43524b}
+html.dark #yearStatsSheet select{background:#121915;color:var(--ink);border-color:#3a4943}
+html.dark .ys-card,html.dark .ys-table thead th,html.dark .ys-table tfoot td,html.dark .ys-table tfoot td:first-child{background:#1f2a25}
+html.dark .ys-card{border-color:#33433b}
+html.dark .ys-table-wrap{border-color:#33433b}
+html.dark .ys-table td,html.dark .ys-table th{border-bottom-color:#2d3a34}
+html.dark .ys-table th:first-child,html.dark .ys-table td:first-child{background:#1b2420}
+html.dark .ys-table tfoot td:first-child{background:#1f2a25}
+html.dark .ys-bar{background:#2d3a34}
 </style>
 </head>
 <body><!-- 도움말 -->
@@ -411,6 +463,15 @@ html.dark .export-opts{border-color:#33433b}
           <li>세금은 <b>3.3% 공제</b> 또는 <b>공제 없음</b>을 고를 수 있습니다.</li>
           <li>업체별로 한 달 치를 <b>전체 입금 완료</b> 또는 <b>미지급</b>으로 한꺼번에 바꿀 수 있습니다.</li>
           <li>홈 화면의 “이번 달 미수금”은 아직 입금되지 않은 금액의 합계입니다.</li>
+        </ul>
+      </details>
+      <details><summary>📊 연간 업체별 통계</summary>
+        <ul>
+          <li>설정 → <b>📊 연간 업체별 통계 · 합계</b>를 누르면 한 해(또는 전체 기간)의 업체별 통계를 봅니다.</li>
+          <li>위쪽에서 연도를 고르고(‹ › 로 넘기기, <b>전체 기간</b> 선택 가능), 세금은 <b>3.3% 공제</b> 또는 <b>공제 없음</b>을 고릅니다.</li>
+          <li>맨 위 카드에 근무일수, 총 공수, 세전 일당, 경비, 세액, <b>최종 수령액</b>, 입금 완료, <b>미수금</b> 합계가 나옵니다.</li>
+          <li><b>업체별</b> 표는 일수·공수·수령액·미수금을 수령액이 큰 순서로 보여주고 맨 아래에 합계가 있습니다. <b>월별</b>(전체 기간이면 연도별) 표로 흐름도 볼 수 있습니다.</li>
+          <li>휴무는 계산에서 빠집니다.</li>
         </ul>
       </details>
       <details><summary>📤 내보내기 · 공유</summary>
@@ -833,6 +894,7 @@ html.dark .export-opts{border-color:#33433b}
         <strong>데이터 백업 &amp; 정산</strong>
         <div class="save-panel-row" style="margin-top:10px;">
           <button type="button" class="btn primary" id="openSettlementBtn" style="flex:1 1 100%;background:var(--green-dark);">🔍 월별 업체 정산 및 입금 관리</button>
+          <button type="button" class="btn primary" id="openYearStatsBtn" style="flex:1 1 100%;">📊 연간 업체별 통계 · 합계</button>
           <button type="button" class="btn" id="settingsExportBtn">내보내기</button>
           <button type="button" class="btn" id="settingsCompanyBtn">업체 관리</button>
           <button type="button" class="btn" id="dataSaveBtn">파일 연동/자동저장</button>
@@ -854,7 +916,7 @@ html.dark .export-opts{border-color:#33433b}
           정산 완료 날짜 검은색 테두리
         </label>
       </section>
-      <div style="text-align:center;color:#4b5651;font-weight:700;font-size:calc(15px * var(--fs,1));">앱 버전 2026.10.27-ae<span id="viewInfo"></span></div>
+      <div style="text-align:center;color:#4b5651;font-weight:700;font-size:calc(15px * var(--fs,1));">앱 버전 2026.11.27-af<span id="viewInfo"></span></div>
     </div>
   </div>
 </div>
@@ -2189,6 +2251,88 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     var el = e.target; if(!el.matches || !el.matches('input,textarea,select')) return;
     setTimeout(function(){ try{ el.scrollIntoView({block:'center', behavior:'smooth'}); }catch(_){} }, 300);
   });
+})();
+</script>
+<script id="year-stats-js">
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var ALL='all';
+  var f=function(n){return Math.round(n).toLocaleString('ko-KR');};
+  var fu=function(n){return (Math.round(n*10)/10).toFixed(1);};
+  function years(){
+    var ys={}; ys[new Date().getFullYear()]=1;
+    records.forEach(function(r){ if(!isDayOff(r)) ys[r.date.slice(0,4)]=1; });
+    return Object.keys(ys).sort();
+  }
+  function fillYears(sel){
+    var ys=years(), cur=sel||String(new Date().getFullYear());
+    $('ysYear').innerHTML=ys.map(function(y){return '<option value="'+y+'">'+y+'년</option>';}).join('')+'<option value="'+ALL+'">전체 기간</option>';
+    $('ysYear').value=(ys.indexOf(cur)>=0||cur===ALL)?cur:ys[ys.length-1];
+  }
+  function calc(r,rate){
+    var u=Number(r.units||0), amt=Number(r.rate||0)*u, exp=Number(r.expense||0), tax=Math.floor(amt*rate);
+    return {u:u,amt:amt,exp:exp,tax:tax,net:amt-tax+exp};
+  }
+  function render(){
+    var y=$('ysYear').value, rate=parseFloat($('ysTax').value)/100;
+    var rs=records.filter(function(r){return !isDayOff(r) && (y===ALL||r.date.slice(0,4)===y);});
+    var body=$('ysBody');
+    if(!rs.length){ body.innerHTML='<div class="ys-empty">해당 기간에 입력된 근무 기록이 없습니다.</div>'; return; }
+    var T={days:0,u:0,amt:0,exp:0,tax:0,net:0,paid:0,unpaid:0}, C={}, M={};
+    var dates={};
+    rs.forEach(function(r){
+      var c=calc(r,rate);
+      T.u+=c.u;T.amt+=c.amt;T.exp+=c.exp;T.tax+=c.tax;T.net+=c.net;
+      if(r.paid) T.paid+=c.net; else T.unpaid+=c.net;
+      dates[r.date]=1;
+      var g=C[r.site]=C[r.site]||{days:0,u:0,net:0,unpaid:0};
+      g.days++;g.u+=c.u;g.net+=c.net; if(!r.paid) g.unpaid+=c.net;
+      var mk=y===ALL?r.date.slice(0,4):r.date.slice(5,7), m=M[mk]=M[mk]||{days:0,u:0,net:0,unpaid:0};
+      m.days++;m.u+=c.u;m.net+=c.net; if(!r.paid) m.unpaid+=c.net;
+    });
+    T.days=Object.keys(dates).length;
+    var names=Object.keys(C).sort(function(a,b){return C[b].net-C[a].net;});
+    var maxNet=Math.max.apply(null,names.map(function(n){return C[n].net;}))||1;
+    var h='<div class="ys-cards">'
+      +'<div class="ys-card"><small>근무일수</small><b>'+T.days+'일</b></div>'
+      +'<div class="ys-card"><small>총 공수</small><b>'+fu(T.u)+'공수</b></div>'
+      +'<div class="ys-card"><small>기본 일당 (세전)</small><b>'+f(T.amt)+'원</b></div>'
+      +'<div class="ys-card"><small>기타 경비</small><b>+ '+f(T.exp)+'원</b></div>'
+      +'<div class="ys-card red"><small>'+(rate>0?'공제 세액 ('+(rate*100).toFixed(1)+'%)':'공제 세액 (면제)')+'</small><b>- '+f(T.tax)+'원</b></div>'
+      +'<div class="ys-card"><small>최종 수령액 합계</small><b>'+f(T.net)+'원</b></div>'
+      +'<div class="ys-card green"><small>입금 완료</small><b>'+f(T.paid)+'원</b></div>'
+      +'<div class="ys-card red"><small>미수금</small><b>'+f(T.unpaid)+'원</b></div></div>';
+    h+='<div class="ys-h">업체별</div><div class="ys-table-wrap"><table class="ys-table"><thead><tr><th>업체</th><th>일수</th><th>공수</th><th>수령액</th><th>미수금</th></tr></thead><tbody>';
+    names.forEach(function(n){
+      var g=C[n];
+      h+='<tr><td>'+escapeHtml(n)+'<div class="ys-bar"><i style="width:'+Math.max(2,Math.round(g.net/maxNet*100))+'%"></i></div></td><td>'+g.days+'</td><td>'+fu(g.u)+'</td><td>'+f(g.net)+'</td><td class="'+(g.unpaid?'red':'')+'">'+(g.unpaid?f(g.unpaid):'-')+'</td></tr>';
+    });
+    h+='</tbody><tfoot><tr><td>합계</td><td>'+rs.length+'</td><td>'+fu(T.u)+'</td><td>'+f(T.net)+'</td><td>'+f(T.unpaid)+'</td></tr></tfoot></table></div>';
+    var keys=Object.keys(M).sort();
+    h+='<div class="ys-h">'+(y===ALL?'연도별':'월별')+'</div><div class="ys-table-wrap"><table class="ys-table"><thead><tr><th>'+(y===ALL?'연도':'월')+'</th><th>일수</th><th>공수</th><th>수령액</th><th>미수금</th></tr></thead><tbody>';
+    keys.forEach(function(k){
+      var m=M[k];
+      h+='<tr><td>'+(y===ALL?k+'년':Number(k)+'월')+'</td><td>'+m.days+'</td><td>'+fu(m.u)+'</td><td>'+f(m.net)+'</td><td class="'+(m.unpaid?'red':'')+'">'+(m.unpaid?f(m.unpaid):'-')+'</td></tr>';
+    });
+    h+='</tbody></table></div>';
+    h+='<p class="empty" style="margin-top:10px;font-size:calc(11px * var(--fs,1))">※ 일수는 업체별로 센 근무 건수이고, 근무일수는 날짜 기준입니다. 휴무는 제외됩니다.</p>';
+    body.innerHTML=h;
+  }
+  function stepYear(d){
+    var opts=[].slice.call($('ysYear').options).map(function(o){return o.value;}).filter(function(v){return v!==ALL;});
+    var i=opts.indexOf($('ysYear').value); if(i<0) return;
+    var n=opts[i+d]; if(n){ $('ysYear').value=n; render(); }
+  }
+  $('openYearStatsBtn').addEventListener('click',function(){
+    $('settingsSheet').classList.remove('open');
+    fillYears(); $('yearStatsSheet').classList.add('open'); render();
+  });
+  $('ysYear').addEventListener('change',render);
+  $('ysTax').addEventListener('change',render);
+  $('ysPrev').addEventListener('click',function(){stepYear(-1);});
+  $('ysNext').addEventListener('click',function(){stepYear(1);});
+  $('yearStatsClose').addEventListener('click',function(){$('yearStatsSheet').classList.remove('open');});
+  $('yearStatsSheet').addEventListener('click',function(e){if(e.target===$('yearStatsSheet'))$('yearStatsSheet').classList.remove('open');});
 })();
 </script>
 <script id="modal-lock-js">
