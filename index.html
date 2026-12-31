@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="app-version" content="2026.12.31.3">
+  <meta name="app-version" content="2026.12.31.8">
   <meta name="theme-color" content="#16764f">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -252,7 +252,9 @@ if(_t==="dark"||(_t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-sche
 .set-sec input[type=checkbox]{flex:none;width:calc(18px * var(--fs,1));height:calc(18px * var(--fs,1))}
 .set-sec{border:1px solid #dce4de;border-radius:12px;padding:12px}
 .set-sec .btn{min-height:40px}
-/* 빠른 입력: 업체 버튼이 주인공, 새 업체 적는 칸과 "추가"는 작고 조용하게 (추가를 잘못 누르는 분이 많음) */
+/* 빠른 입력: 업체 버튼이 주인공, 새 업체 적는 칸은 "업체추가"를 눌러야 나옴 (추가를 잘못 누르는 분이 많음) */
+.date-action-new[hidden]{display:none}
+#newCompanyToggle{margin-left:6px}
 .quick-title-row strong{white-space:nowrap;font-size:min(calc(16px * var(--fs,1)),4.9vw)}
 #companyManageBtn{white-space:nowrap;font-size:min(calc(11px * var(--fs,1)),3.5vw)!important}
 .date-action-presets{gap:9px 8px;margin-bottom:14px}
@@ -264,6 +266,18 @@ if(_t==="dark"||(_t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-sche
 .date-action-new .date-action-add-head{height:calc(33px * var(--fs,1));padding:0 calc(11px * var(--fs,1));font-size:calc(11px * var(--fs,1));background:transparent;color:var(--green);border:1px solid #b9cfc4;border-radius:8px}
 html.dark .date-action-presets .date-action-preset{background:#2c8a60;color:#fff;box-shadow:0 3px 0 #174d36}
 html.dark .date-action-new .date-action-add-head{color:#9be0bc;border-color:#3f6a53}
+/* 달력 칸의 메모: 휴무는 글로, 일한 날은 오른쪽 위 노란 귀로 */
+.entry.dayoff.has-memo{background:#fff8d9!important;border-color:#e6d58c!important;justify-content:flex-start}
+.entry.dayoff.has-memo .site{font-size:calc(9.5px * var(--fs,1))!important}
+.dmemo{width:100%;font-size:calc(10.5px * var(--fs,1));font-weight:700;line-height:1.2;color:#5c4d08;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:break-all}
+.entry.memo-mark{position:relative}
+.entry.memo-mark::after{content:'';position:absolute;top:0;right:0;border-style:solid;border-width:0 calc(9px * var(--fs,1)) calc(9px * var(--fs,1)) 0;border-color:transparent #f0b400 transparent transparent;border-top-right-radius:6px}
+html.dark .entry.dayoff.has-memo{background:#3a3418!important;border-color:#5a5026!important}
+html.dark .dmemo{color:#f3ecc0}
+.daymemo{box-sizing:border-box;margin-top:3px;padding:2px 3px;border-radius:6px;background:#fff8d9;border:1px solid #e6d58c;-webkit-line-clamp:3;text-align:left}
+html.dark .daymemo{background:#3a3418;border-color:#5a5026}
+html.tall .entry.has-memo .site{flex:none}
+html.tall .entry .dmemo{flex:1;min-width:0;width:auto;text-align:left}
 /* 두 칸 화면(펼친 폴드) */
 html.two .layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
 html.two .day{min-height:max(calc(50px * var(--fs,1)),min(calc(69px * var(--fs,1)),calc((100svh - 185px * var(--fs,1)) / 6)))}
@@ -387,15 +401,13 @@ html.dark .dayoff-quick-btn:hover{background:#33423b}
 .quick-memo-toggle{display:inline-flex;align-items:center;gap:6px;margin:2px 0 8px;padding:calc(7px * var(--fs,1)) calc(12px * var(--fs,1));border:1.5px dashed #9bb8a8;border-radius:10px;background:transparent;color:var(--green-dark);font:inherit;font-weight:800;font-size:calc(12px * var(--fs,1));cursor:pointer}
 .quick-memo-toggle.on{background:#e9f4ee;border-style:solid}
 .quick-memo{display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:10px;border:1px solid #d6e0db;border-radius:10px;font:inherit;font-size:calc(14px * var(--fs,1));resize:vertical;min-height:calc(60px * var(--fs,1))}
-.quick-memo[hidden],.rec-memo[hidden]{display:none!important}
+.quick-memo[hidden]{display:none!important}
 .rec-wrap{display:flex;flex-direction:column;gap:4px}
-.rec-memo-toggle{align-self:flex-start;border:0;background:transparent;color:var(--green-dark);font:inherit;font-weight:800;font-size:calc(12px * var(--fs,1));padding:2px 6px;cursor:pointer}
-.rec-memo{margin:0 0 2px;padding:8px 10px;border-radius:8px;background:#fffbe8;border:1px solid #efe3a8;font-size:calc(13px * var(--fs,1));line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.rec-memo{display:block;width:100%;box-sizing:border-box;margin:4px 0 2px;color:inherit;font-family:inherit;resize:none;overflow:hidden;padding:8px 10px;border-radius:8px;background:#fffbe8;border:1px solid #efe3a8;font-size:calc(13px * var(--fs,1));line-height:1.5;white-space:pre-wrap;word-break:break-word}
 html.dark .quick-memo-toggle.on{background:#1f3a2b}
 html.dark .quick-memo{background:#121915;color:var(--ink);border-color:#3a4943}
 html.dark .rec-memo{background:#3a3418;border-color:#5a5026;color:#f3ecc0}
 html.dark .quick-memo-toggle{color:#9be0bc;border-color:#3f6a53}
-html.dark .rec-memo-toggle{color:#9be0bc}
 .help-body details{border:1px solid #dce4de;border-radius:12px;padding:10px 12px;margin-top:8px}
 .help-body summary{cursor:pointer;font-weight:800;font-size:calc(15px * var(--fs,1))}
 .help-body ul{margin:8px 0 2px;padding-left:18px;font-size:calc(13px * var(--fs,1));line-height:1.55;color:#2c3833}
@@ -493,8 +505,8 @@ html.dark .ys-bar{background:#2d3a34}
           <li>날짜를 누르면 입력창이 열립니다. 그날 기록이 있으면 위에 목록으로 나옵니다.</li>
           <li><b>빠른 입력</b>: 오른쪽 공수(▲▼ 또는 직접 입력)를 정한 뒤, 자주 가는 업체 버튼을 누르면 바로 기록됩니다.</li>
           <li>공수 입력칸 아래의 <b>휴무</b> 버튼으로 쉬는 날을 등록합니다. 휴무는 별도 업체가 아니라 <b>가장 최근에 입력한 업체의 0공수</b>로 기록되어, 내보내기·정산에서 그 업체 안에 함께 정리됩니다.</li>
-          <li><b>📝 메모</b>를 누르면 메모칸이 열립니다. 적어 두면 업체 버튼·휴무·추가로 기록할 때 함께 저장되고, 평소에는 접혀 있습니다. 메모가 있는 기록은 날짜 입력창 목록에서 <b>📝 메모 보기</b>를 눌러야 내용이 보입니다.</li>
-          <li>새 업체는 빠른 입력 맨 아래 <b>업체명 · 일당 · 추가</b> 줄에 입력하고 <b>추가</b>를 누르면 기록되고, 다음부터 업체 버튼으로 나타납니다.</li>
+          <li>날짜를 눌러 메모칸에 적으면 <b>업체나 휴무를 누르지 않아도 그대로 저장</b>되고 달력에 보입니다. 앞날의 계획이나 약속을 적어 두세요(공수·정산 계산에는 들어가지 않습니다). 그날 업체 버튼·휴무·추가를 누르면 메모가 그 기록으로 옮겨 갑니다. 이미 기록한 날은 날짜를 누르면 <b>기록 바로 밑에 메모</b>가 보이고, 거기서 고치면 적는 대로 저장됩니다.</li>
+          <li>새 업체는 <b>＋ 업체추가</b>를 누르고 업체명과 일당을 적은 뒤 <b>추가</b>를 누르면 기록되고, 다음부터 업체 버튼으로 나타납니다.</li>
                     <li>이미 입력한 기록을 누르면 수정하거나 삭제할 수 있습니다.</li>
         </ul>
       </details>
@@ -758,9 +770,10 @@ html.dark .ys-bar{background:#2d3a34}
       <div class="date-action-presets" id="dateActionPresets"></div>
       
       <button type="button" class="quick-memo-toggle" id="quickMemoToggle" aria-expanded="false">📝 메모 <span id="quickMemoHint"></span></button>
-      <textarea id="quickMemo" class="quick-memo" rows="2" placeholder="이 기록에 남길 메모 (업체 버튼·휴무·추가 시 함께 저장)" hidden></textarea>
+      <button type="button" class="quick-memo-toggle" id="newCompanyToggle" aria-expanded="false">＋ 업체추가</button>
+      <textarea id="quickMemo" class="quick-memo" rows="2" placeholder="메모·계획 (적는 대로 저장)" hidden></textarea>
 
-      <div class="date-action-new">
+      <div class="date-action-new" id="newCompanyRow" hidden>
         <input id="dateActionSite" type="text" placeholder="업체명">
         <input id="dateActionRate" type="number" min="0" step="1000" placeholder="일당(원)" inputmode="numeric">
         <button type="button" class="date-action-add-head" id="dateActionAdd">추가</button>
@@ -990,7 +1003,7 @@ html.dark .ys-bar{background:#2d3a34}
           정산 완료 날짜에 주황 동그라미
         </label>
       </section>
-      <div style="text-align:center;color:#4b5651;font-weight:700;font-size:calc(15px * var(--fs,1));">앱 버전 2026.12.31.3<span id="viewInfo"></span></div>
+      <div style="text-align:center;color:#4b5651;font-weight:700;font-size:calc(15px * var(--fs,1));">앱 버전 2026.12.31.8<span id="viewInfo"></span></div>
     </div>
   </div>
 </div>
@@ -1032,6 +1045,9 @@ function taxPctAt(date){ let p = taxRates[0].pct; taxRates.forEach(x => { if(x.f
 // 돈 받은 날: 입금 완료면 적어 둔 입금일(예전 기록은 일한 날), 아직이면 오늘(앞으로 일할 날이면 그날)
 function payDateOf(r){ if(r.paid) return r.paidAt || r.date; const t = iso(new Date()); return r.date > t ? r.date : t; }
 
+// 날짜에만 적은 메모(계획·약속) {날짜: 글}. 공수·정산 계산에는 들어가지 않음
+let dayMemos = {};
+function setDayMemos(o){ dayMemos = {}; if(o && typeof o === 'object') Object.keys(o).forEach(k => { if(/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof o[k] === 'string' && o[k].trim()) dayMemos[k] = o[k]; }); }
 let records = [], presets = [], dataFileHandle = null, saveTimer = null, dirty = false, editingId = null;
 
 function localFallbackLoad(){
@@ -1044,6 +1060,7 @@ function localFallbackLoad(){
         const parsed = JSON.parse(v4);
         loaded = Array.isArray(parsed) ? parsed : parsed.records;
         setTaxRates(parsed.taxRates);
+        setDayMemos(parsed.dayMemos);
       }catch(e){}
       // 저장본이 깨졌으면 그대로 따로 남겨 두고 예비본(v1)으로 엶
       if(!Array.isArray(loaded)) localStorage.setItem('ildang-calendar-broken', v4);
@@ -1083,8 +1100,9 @@ let cursor = new Date();
 cursor = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
 let selectedDate = iso(new Date());
 
+function backupPayload(){ return {version: 4, app: '일당달력', savedAt: new Date().toISOString(), records, presets, taxRates, dayMemos}; }
 function saveToStorage(){
-  const payload = {version: 4, app: '일당달력', savedAt: new Date().toISOString(), records, presets, taxRates};
+  const payload = backupPayload();
   try{
     localStorage.setItem(storageKey, JSON.stringify(payload));
     localStorage.setItem('ildang-calendar-v1', JSON.stringify(records));
@@ -1107,7 +1125,7 @@ async function saveToDataFile(){
       dirty = true; updateFileStatus(); return false;
     }
     const writable = await dataFileHandle.createWritable();
-    const payload = {version: 4, app: '일당달력', savedAt: new Date().toISOString(), records, presets, taxRates};
+    const payload = backupPayload();
     await writable.write(JSON.stringify(payload, null, 2));
     await writable.close();
     dirty = false; updateFileStatus();
@@ -1151,7 +1169,16 @@ function exportSiteOf(r){
   records.forEach(x => { if(x.site !== '휴무'){ const d = Math.abs(new Date(x.date) - new Date(r.date)); if(d < bd){ bd = d; best = x.site; } } });
   return best || r.site;
 }
-function takeQuickMemo(){
+function showQuickMemo(on){
+  $('quickMemo').hidden = !on;
+  $('quickMemoToggle').classList.toggle('on', on);
+  $('quickMemoToggle').setAttribute('aria-expanded', String(on));
+}
+// 기록을 넣을 때: 그날 메모를 그 기록으로 옮김
+function takeQuickMemo(){ const v = clearQuickMemo(); delete dayMemos[selectedDate]; return v; }
+// 기록을 지울 때: 메모(계획)는 날짜에 남김
+function keepMemo(r){ const m = String(r && r.memo || '').trim(); if(m) dayMemos[r.date] = dayMemos[r.date] ? dayMemos[r.date] + '\n' + m : m; }
+function clearQuickMemo(){
   const el = $('quickMemo'); if(!el) return '';
   const v = el.value.trim();
   el.value = ''; el.hidden = true;
@@ -1288,8 +1315,9 @@ function render(){
       let isDayOff = (r.site === '휴무') || (u === 0 && Number(r.rate) === 0);
       
       if(isDayOff) {
-        return `<button class="entry dayoff" type="button" data-record="${r.id}">
-          <div class="site">휴무</div>
+        const memo = String(r.memo || '').trim();  // 휴무 칸은 자리가 남으니 메모 글을 바로 보여 줌
+        return `<button class="entry dayoff${memo ? ' has-memo' : ''}" type="button" data-record="${r.id}">
+          <div class="site">휴무</div>${memo ? `<div class="dmemo">${escapeHtml(memo)}</div>` : ''}
         </button>`;
       }
 
@@ -1300,13 +1328,14 @@ function render(){
       else if(Math.abs(u-2.0)<0.001) colorCl = 'manpower-20';
       else if(u < 1) colorCl = 'partial';
       
-      return `<button class="entry ${colorCl}" type="button" data-record="${r.id}">
+      return `<button class="entry ${colorCl}${String(r.memo || '').trim() ? ' memo-mark' : ''}" type="button" data-record="${r.id}">
         <div class="site">${escapeHtml(calendarSiteName(r.site))}</div>
         <div class="pay">${u.toFixed(1)}</div>
       </button>`;
     }).join('');
     
     if(rs.length > 2) entries += `<div class="site more">+ ${rs.length-2}건</div>`;
+    if(dayMemos[key]) entries += `<div class="dmemo daymemo">${escapeHtml(dayMemos[key])}</div>`;
     
     let el = document.createElement('div');
     el.className = cl;
@@ -1410,7 +1439,7 @@ function renderDateActionPopup(){
             <span class="${dayOff ? 'badge-dayoff' : (r.paid ? 'badge-paid' : 'badge-unpaid')}">${dayOff ? '휴무' : (r.paid ? '입금완료' : '미지급')}</span>
           </div>
           <span>${r.units}공수 · ${dayOff ? '휴식일' : '단가 ' + Number(r.rate).toLocaleString() + '원' + (r.expense ? ' · 경비 ' + Number(r.expense).toLocaleString() + '원' : '') + ' · 합계 ' + totalPay(r).toLocaleString() + '원'}</span>
-        </button>${r.memo ? `<button type="button" class="rec-memo-toggle" data-memo-toggle="${r.id}">📝 메모 보기</button><div class="rec-memo" hidden>${escapeHtml(r.memo)}</div>` : ''}</div>`;
+        </button><textarea class="rec-memo" data-memo-edit="${r.id}" rows="1" placeholder="📝 메모 적기 (적는 대로 저장)">${escapeHtml(r.memo||'')}</textarea></div>`;
       }).join('')
     : '<div class="date-action-empty">등록된 작업이 없습니다.</div>';
     
@@ -1430,13 +1459,24 @@ function renderDateActionPopup(){
   $('dateActionPresets').innerHTML = presetButtonsHtml;
 }
 
+// 새 업체 적는 줄은 접어 두고 "업체추가"를 눌러야 나옴
+function showNewCompany(on){
+  $('newCompanyRow').hidden = !on;
+  $('newCompanyToggle').classList.toggle('on', on);
+  $('newCompanyToggle').setAttribute('aria-expanded', String(on));
+  if(!on){ $('dateActionSite').value = ''; $('dateActionRate').value = ''; }
+}
 function openDateActionPopup(date){
   selectedDate = date;
-  takeQuickMemo();
+  clearQuickMemo();
+  $('quickMemo').value = dayMemos[date] || '';
   const first = records.find(r => r.date === date);
   setQuickUnits(first?.units > 0 ? first.units : 1);
+  showNewCompany(!presets.length);  // 업체가 하나도 없을 때만 처음부터 열어 둠
   renderDateActionPopup();
+  if(!first || dayMemos[date]) showQuickMemo(true);  // 새로 적는 날은 메모칸을 열어 둠. 기록이 있는 날은 기록 밑에 메모가 보임
   $('dateActionPopup').classList.add('open');
+  document.querySelectorAll('[data-memo-edit]').forEach(growMemo); growMemo($('quickMemo'));
 }
 
 function setQuickUnits(v){
@@ -1677,7 +1717,7 @@ document.addEventListener('click', e => {
 // JSON 백업 다운로드
 function downloadJsonBackup(){
   saveToStorage();
-  const payload = {version: 4, app: '일당달력', savedAt: new Date().toISOString(), records, presets, taxRates};
+  const payload = backupPayload();
   const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1843,7 +1883,9 @@ $('recordForm').onsubmit = e => {
 };
 
 $('deleteBtn').onclick = () => {
-  if(editingId && confirm('이 기록을 삭제할까요?')){
+  const del = records.find(r => r.id === editingId), memo = del && String(del.memo || '').trim();
+  if(editingId && confirm('이 기록을 삭제할까요?' + (memo ? '\n적어 둔 메모는 달력에 남습니다.' : ''))){
+    keepMemo(del);
     records = records.filter(r => r.id !== editingId);
     save();
     closeSheet();
@@ -1928,20 +1970,27 @@ $('dateActionAdd').onclick = () => {
 
 ['dateActionSite','dateActionRate'].forEach(id => $(id).addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); $('dateActionAdd').click(); } }));
 
+$('newCompanyToggle').onclick = () => { showNewCompany($('newCompanyRow').hidden); if(!$('newCompanyRow').hidden) $('dateActionSite').focus(); };
+
 $('quickMemoToggle').addEventListener('click', () => {
-  const el = $('quickMemo'), t = $('quickMemoToggle');
-  el.hidden = !el.hidden;
-  t.classList.toggle('on', !el.hidden);
-  t.setAttribute('aria-expanded', String(!el.hidden));
-  if(!el.hidden) el.focus();
+  showQuickMemo($('quickMemo').hidden);
+  if(!$('quickMemo').hidden){ growMemo($('quickMemo')); $('quickMemo').focus(); }
 });
-$('quickMemo').addEventListener('input', () => { $('quickMemoHint').textContent = $('quickMemo').value.trim() ? '· 작성됨' : ''; });
-document.addEventListener('click', e => {
-  const t = e.target.closest('[data-memo-toggle]');
+$('quickMemo').addEventListener('input', () => {
+  const v = $('quickMemo').value.trim();
+  $('quickMemoHint').textContent = v ? '· 저장됨' : '';
+  if(v) dayMemos[selectedDate] = v; else delete dayMemos[selectedDate];
+  growMemo($('quickMemo'));
+  save(); render();
+});
+// 등록된 기록의 메모: 날짜 창에서 바로 보고 고침. 적는 대로 저장
+function growMemo(t){ t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
+document.addEventListener('input', e => {
+  const t = e.target.closest && e.target.closest('[data-memo-edit]');
   if(!t) return;
-  const body = t.nextElementSibling;
-  body.hidden = !body.hidden;
-  t.textContent = body.hidden ? '📝 메모 보기' : '📝 메모 접기';
+  growMemo(t);
+  const r = records.find(x => x.id === t.dataset.memoEdit);
+  if(r){ r.memo = t.value.trim(); save(); }
 });
 
 // 업체 관리
@@ -2136,11 +2185,12 @@ $('dataImportInput').onchange = e => {
       if(d && Array.isArray(d.workers)){ alert('이 파일은 [일당관리] 앱의 백업입니다. 일당달력 백업 파일을 골라 주세요.\n지금 기록은 그대로입니다.'); return; }
       const got = Array.isArray(d) ? d : (d && d.records);
       if(!Array.isArray(got) || !got.every(r => r && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && typeof r.site === 'string')) throw 0;
-      if(records.length && !confirm(`지금 기록 ${records.length}건을 지우고, 백업 파일의 ${got.length}건으로 바꿉니다. 계속할까요?`)) return;
+      if((records.length || Object.keys(dayMemos).length) && !confirm(`지금 기록 ${records.length}건을 지우고, 백업 파일의 ${got.length}건으로 바꿉니다. 계속할까요?`)) return;
       records = got;
       records.forEach(r => { if(!r.id) r.id = generateId(); });
       if(Array.isArray(d.presets)) presets = d.presets;
       setTaxRates(d.taxRates); renderTaxRates();
+      setDayMemos(d.dayMemos);
       records.forEach(r => {
         if(typeof r.expense === 'undefined') r.expense = 0;
         if(typeof r.paid === 'undefined') r.paid = false;
@@ -2390,6 +2440,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     if(r.del){
       if(!confirm('🗑️ '+$('bulkStart').value+' ~ '+$('bulkEnd').value+'\n기록 '+r.del.length+'건을 삭제합니다.\n삭제 후에는 되돌릴 수 없습니다. 계속할까요?')) return;
       var ids={}; r.del.forEach(function(x){ids[x.id]=1;});
+      var now=iso(new Date()); r.del.forEach(function(x){ if(x.date>=now) keepMemo(x); });  // 앞날 계획은 남기고, 지난 기록은 메모까지 지움
       records=records.filter(function(x){return !ids[x.id];});
       save(); render(); sheet(false);
       return;
@@ -2397,7 +2448,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',function(){navig
     if(!confirm($('bulkPreview').textContent+'\n\n입력할까요?')) return;
     var inf=r.info;
     r.add.forEach(function(d){
-      records.push({id:generateId(),date:d,site:inf.site,rate:inf.rate,units:inf.units,expense:0,paid:!!inf.off,memo:''});
+      records.push({id:generateId(),date:d,site:inf.site,rate:inf.rate,units:inf.units,expense:0,paid:!!inf.off,memo:dayMemos[d]||''}); delete dayMemos[d];
     });
     if(!inf.off){ var p=presets.find(function(x){return sameSite(x.site,inf.site);}); if(p){p.lastUsed=Date.now();} else if($('bulkSite').value===NEW){presets.push({id:generateId(),site:inf.site,rate:inf.rate,lastUsed:Date.now()});} }
     save(); render(); sheet(false);
