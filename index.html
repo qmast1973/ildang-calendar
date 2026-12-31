@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="app-version" content="2026.12.31.1">
+  <meta name="app-version" content="2026.12.31.2">
   <meta name="theme-color" content="#16764f">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -252,6 +252,19 @@ if(_t==="dark"||(_t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-sche
 .set-sec input[type=checkbox]{flex:none;width:calc(18px * var(--fs,1));height:calc(18px * var(--fs,1))}
 .set-sec{border:1px solid #dce4de;border-radius:12px;padding:12px}
 .set-sec .btn{min-height:40px}
+/* 두 칸 화면(펼친 폴드) */
+html.two .layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+html.two .day{min-height:max(calc(50px * var(--fs,1)),min(calc(69px * var(--fs,1)),calc((100svh - 185px * var(--fs,1)) / 6)))}
+html.two .entry .site{font-size:min(calc(12.5px * var(--fs,1)),calc((50vw - 82px) / 24))}
+html.two .company-totals{max-height:none}
+html.two body.hide-summary .layout{grid-template-columns:minmax(0,50vw);justify-content:center}
+html.tall .day{min-height:max(calc(44px * var(--fs,1)),calc((50svh - 95px * var(--fs,1)) / 6))}
+html.tall .entry{flex-direction:row;gap:4px;min-height:calc(23px * var(--fs,1));padding:1px 3px}
+html.tall .entry .site,html.tall .entry .pay{width:auto;min-width:0}
+html.tall .entry .site{font-size:min(calc(12px * var(--fs,1)),calc(((100vw - 62px) / 7 - 10px - min(24.5px * var(--fs,1),5.1vw)) / 3.1))}
+html.tall .entry .pay{flex:none;font-size:min(calc(14px * var(--fs,1)),2.9vw)}
+html.tall .company-totals{max-height:none}
+html.two .sheet-box,html.two .date-action-sheet,html.tall .sheet-box,html.tall .date-action-sheet{max-width:calc(480px * var(--fs,1));margin-left:auto;margin-right:auto}
 #paidAtWrap[hidden]{display:none}
 body.hide-summary aside.side{display:none}
 body.no-paid-border .day.settled-date-cell .date{border-color:transparent}
@@ -965,7 +978,7 @@ html.dark .ys-bar{background:#2d3a34}
           정산 완료 날짜에 주황 동그라미
         </label>
       </section>
-      <div style="text-align:center;color:#4b5651;font-weight:700;font-size:calc(15px * var(--fs,1));">앱 버전 2026.12.31.1<span id="viewInfo"></span></div>
+      <div style="text-align:center;color:#4b5651;font-weight:700;font-size:calc(15px * var(--fs,1));">앱 버전 2026.12.31.2<span id="viewInfo"></span></div>
     </div>
   </div>
 </div>
@@ -2207,6 +2220,7 @@ try {
 (function(){
   const KEY="ildang_settings_v4";
   let st={font:1,border:true,hideSummary:false,theme:"auto"};
+  const fullH={};
   try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){}
   const $=id=>document.getElementById(id);
   function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
@@ -2216,7 +2230,12 @@ try {
     var tc=document.querySelector('meta[name="theme-color"]'); if(tc) tc.content=dk?"#0c110e":"#16764f";
     document.querySelectorAll("#themeSeg .btn").forEach(function(b){b.classList.toggle("on",b.dataset.theme===st.theme);});
     var w=window.innerWidth||360;
-    var base=w<=1100?Math.min(2.4,Math.max(1,w/390)):1;
+    // 펼친 폴드: 가로면 왼쪽 달력·오른쪽 나머지(two), 세로면 위 달력·아래 나머지(tall). 세로로 긴 태블릿은 그대로. 자판이 올라와 높이가 줄어도 바뀌지 않게 그 폭에서 본 가장 큰 높이로 판단
+    var h=fullH[w]=Math.max(fullH[w]||0,window.innerHeight||0);
+    var big=w>=600&&w<=1100, two=big&&w>=h, tall=big&&w<h&&w/h>.7;
+    document.documentElement.classList.toggle("two",two);
+    document.documentElement.classList.toggle("tall",tall);
+    var base=w<=1100?Math.min(2.4,Math.max(1,(two?w/2:tall?w*.75:w)/390)):1;
     document.documentElement.style.setProperty("--base",String(Math.round(base*100)/100));
     document.documentElement.style.setProperty("--fsr",String(Math.round(st.font*base*100)/100));
     document.documentElement.style.setProperty("--fs",String(Math.round(st.font*base*100)/100));
