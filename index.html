@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="app-version" content="2026.12.31.8">
+  <meta name="app-version" content="2027.01.02">
   <meta name="theme-color" content="#16764f">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1003,7 +1003,7 @@ html.dark .ys-bar{background:#2d3a34}
           정산 완료 날짜에 주황 동그라미
         </label>
       </section>
-      <div style="text-align:center;color:#4b5651;font-weight:700;font-size:calc(15px * var(--fs,1));">앱 버전 2026.12.31.8<span id="viewInfo"></span></div>
+      <div style="text-align:center;color:#4b5651;font-weight:700;font-size:calc(15px * var(--fs,1));">앱 버전 2027.01.02<span id="viewInfo"></span></div>
     </div>
   </div>
 </div>
@@ -1849,6 +1849,18 @@ function buildExportData(){
 $('prevBtn').onclick = () => { cursor = new Date(cursor.getFullYear(), cursor.getMonth()-1, 1); render(); };
 $('nextBtn').onclick = () => { cursor = new Date(cursor.getFullYear(), cursor.getMonth()+1, 1); render(); };
 $('todayBtn').onclick = () => { cursor = new Date(); cursor = new Date(cursor.getFullYear(), cursor.getMonth(), 1); selectedDate = iso(new Date()); render(); };
+// 앱을 켜 둔 채 날이 바뀌면 오늘을 다시 맞춘다. 안 그러면 다음 날 입력이 어제 칸에 들어간다. 창이 열려 있으면 닫힌 뒤에.
+let shownDay = iso(new Date());
+function newDay(){
+  const t = iso(new Date());
+  if(document.hidden || t === shownDay || document.querySelector('.sheet.open,.date-action-backdrop.open,.share-popup.open')) return;
+  if(selectedDate === shownDay){
+    if(iso(cursor).slice(0,7) === shownDay.slice(0,7)) cursor = new Date(+t.slice(0,4), +t.slice(5,7)-1, 1);
+    selectedDate = t;
+  }
+  shownDay = t; render();
+}
+['pageshow','focus'].forEach(e => window.addEventListener(e, newDay)); document.addEventListener('visibilitychange', newDay); setInterval(newDay, 20000);
 
 $('cancelBtn').onclick = closeSheet;
 $('sheet').onclick = e => { if(e.target === $('sheet')) closeSheet(); };
